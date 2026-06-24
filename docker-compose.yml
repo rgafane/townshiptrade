@@ -1,0 +1,39 @@
+services:
+  app:
+    build: .
+    image: townshiptrade-app:latest
+    ports:
+      - "8081:8080"
+    environment:
+      DB_HOST: db
+      DB_NAME: townshiptrade
+      DB_USER: townshiptrade
+      DB_PASS: secret
+      SITE_URL: http://localhost:8081
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - uploads:/var/www/html/uploads
+
+  db:
+    image: mysql:8.0
+    ports:
+      - "3308:3306"
+    environment:
+      MYSQL_DATABASE: townshiptrade
+      MYSQL_USER: townshiptrade
+      MYSQL_PASSWORD: secret
+      MYSQL_ROOT_PASSWORD: rootsecret
+    volumes:
+      - ./database.sql:/docker-entrypoint-initdb.d/init.sql
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "townshiptrade", "-psecret"]
+      interval: 5s
+      timeout: 10s
+      retries: 15
+
+volumes:
+  uploads:
+  db_data:
